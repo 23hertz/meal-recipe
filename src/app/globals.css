@@ -6,12 +6,13 @@
 }
 
 @theme inline {
+   --font-base: Helvetica, Arial, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-inter: var(--font-inter);
-  --font-vibes: var(--font-great-vibes);
+  --font-vibes: var(--font-vibes);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -24,5 +25,5 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family:  Helvetica, sans-serif, Arial;
 }

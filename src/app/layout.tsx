@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import "@fortawesome/fontawesome-svg-core/styles.css";
+import { config } from "@fortawesome/fontawesome-svg-core";
 import { Geist, Geist_Mono, Inter, Great_Vibes } from "next/font/google";
 import "./globals.css";
 
@@ -18,8 +20,9 @@ const inter = Inter({
 });
 
 const greatVibes = Great_Vibes({
+  variable: "--font-vibes",
   subsets: ["latin"],
-  weight: "400", 
+  weight: "400",
 });
 
 export const metadata: Metadata = {
@@ -35,7 +38,9 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${inter.className} ${greatVibes.className} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${inter.variable}  
+         ${greatVibes.variable} 
+        antialiased`}
       >
         {children}
       </body>
