@@ -21,7 +21,7 @@ const Nav = () => {
   ];
 
   return (
-    <div className="bg-red-800 flex flex-row justify-between py-4 px-12">
+    <div className="bg-[#0d0d0d] flex flex-row justify-between py-4 px-12">
       <h1 className="text-4xl text-center text-[#ffffff] font-[600] mt-2">
         <span className="text-[#ff9f09]">Food</span>tuck
       </h1>
