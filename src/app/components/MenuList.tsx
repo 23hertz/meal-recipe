@@ -1,34 +1,22 @@
 "use client";
-
-import { useState, useEffect } from "react";
+import Link from "next/link";
+import { useEffect } from "react";
 import useMealStore from "../store/useMealStore";
-import Pagination from "./Pagination";
 
 const MenuList = () => {
-  // const [meals, setMeals] = useState<Meal[]>([]);
-  // const [loading, setLoading] = useState(true);
-  // const [error, setError] = useState<string | null>(null);
-
-  const { meals, loading, error, fetchMeals } = useMealStore();
+  const {
+    meals,
+    loading,
+    error,
+    currentPage,
+    totalPages,
+    fetchMeals,
+    setPage,
+  } = useMealStore();
 
   useEffect(() => {
-    fetchMeals();
-    // const fetchRandomMeals = () => {
-    //   try {
-    //     setLoading(true);
-    //     setError(null);
-
-    //     // setMeals(allMeals);
-    //   } catch (err) {
-    //     console.error("❌ Error fetching meals:", err);
-    //     setError("Failed to load meals. Please try again later.");
-    //   } finally {
-    //     setLoading(false);
-    //   }
-    // };
-
-    // fetchRandomMeals();
-  }, [fetchMeals]);
+    fetchMeals(currentPage);
+  }, [fetchMeals, currentPage]);
 
   if (loading) {
     return (
@@ -47,23 +35,47 @@ const MenuList = () => {
       <h1 className="text-2xl font-bold mb-4 text-center">🍴 Random Menu</h1>
       <div className="grid md:grid-cols-3 gap-4">
         {meals.map((meal) => (
-          <div
+          <Link
             key={meal.idMeal}
-            className="bg-white p-3 rounded-lg shadow-md hover:scale-105 transition-transform"
+            href={`/meal/${meal.idMeal}`}
+            className="bg-white p-3 rounded-lg shadow-md hover:scale-105 transition-transform block"
           >
-            <img
-              src={meal.strMealThumb}
-              alt={meal.strMeal}
-              className="rounded-lg w-full h-48 object-cover"
-            />
-            <h2 className="font-semibold text-lg mt-2">{meal.strMeal}</h2>
-            <p className="text-sm text-gray-500">
-              {meal.strCategory} • {meal.strArea}
-            </p>
-          </div>
+            <div
+              key={meal.idMeal}
+              className="bg-white p-3 rounded-lg shadow-md hover:scale-105 transition-transform"
+            >
+              <img
+                src={meal.strMealThumb}
+                alt={meal.strMeal}
+                className="rounded-lg w-full h-48 object-cover"
+              />
+              <p className="text-green-700 font-semibold mt-1">
+                ${meal.price?.toLocaleString()}
+              </p>
+              <h2 className="font-semibold text-lg mt-2">{meal.strMeal}</h2>
+              <p className="text-sm text-gray-500">
+                {meal.strCategory} • {meal.strArea}
+              </p>
+            </div>
+          </Link>
         ))}
       </div>
-      <Pagination />
+
+      <div className="flex justify-center mt-6 gap-2">
+        {[...Array(totalPages)].map((_, i) => (
+          <button
+            key={i}
+            onClick={() => setPage(i + 1)}
+            className={`px-4 py-2 rounded-lg font-medium ${
+              currentPage === i + 1
+                ? "bg-white text-yellow-500 shadow-md"
+                : "bg-yellow-600 text-white hover:bg-yellow-700"
+            }`}
+          >
+            {i + 1}
+          </button>
+        ))}
+      </div>
     </div>
   );
 };

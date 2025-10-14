@@ -7,39 +7,42 @@ interface Meal {
   strMealThumb: string;
   strCategory: string;
   strArea: string;
+  price?: number;
 }
 
 interface MealStore {
   meals: Meal[];
   loading: boolean;
   error: string | null;
-  fetchMeals: () => Promise<void>; // action to fetch data
+  currentPage: number;
+  totalPages: number;
+  fetchMeals: (page?: number) => Promise<void>; // action to fetch data
+  setPage: (page: number) => void;
 }
 
-const useMealStore = create<MealStore>((set) => ({
+const MEALS_PER_PAGE = 9;
+
+const useMealStore = create<MealStore>((set, get) => ({
   meals: [],
   loading: false,
   error: null,
+  currentPage: 1,
+  totalPages: 3,
 
-  fetchMeals: async () => {
+  fetchMeals: async (page = 1) => {
+    set({ loading: true, error: null });
     try {
-      set({ loading: true, error: null });
-
       // fetch 6 different random meals
-      const requests = Array.from({ length: 120 }, () =>
-        axios.get<{ meals: Meal[] }>(
-          "https://www.themealdb.com/api/json/v1/1/random.php"
-        )
+      const mealPromises = Array.from({ length: MEALS_PER_PAGE }, () =>
+        axios.get("https://www.themealdb.com/api/json/v1/1/random.php")
       );
-      const responses = await Promise.all(requests);
-      const allMeals = responses.flatMap((res) => res.data.meals);
+      const responses = await Promise.all(mealPromises);
+      const allMeals = responses.map((res) => ({
+        ...res.data.meals[0],
+        price: generateRandomPrice(),
+      }));
 
-      // Remove duplicates by ID
-      const uniqueMeals = Array.from(
-        new Map(allMeals.map((meal) => [meal.idMeal, meal])).values()
-      );
-
-      set({ meals: uniqueMeals.slice(0, 120), loading: false });
+      set({ meals: allMeals, loading: false, currentPage: page });
     } catch (err) {
       console.error("❌ Error fetching meals:", err);
       set({
@@ -48,6 +51,17 @@ const useMealStore = create<MealStore>((set) => ({
       });
     }
   },
+  setPage: (page) => {
+    const { fetchMeals } = get();
+    fetchMeals(page);
+  },
 }));
+
+function generateRandomPrice(): number {
+  const min = 3000;
+  const max = 12000;
+  const step = 100;
+  return Math.floor(Math.random() * ((max - min) / step + 1)) * step + min;
+}
 
 export default useMealStore;
